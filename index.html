@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>কাজ ও স্পন্সর</title>
+<meta name="claude:search" content="A Bangla job board and sponsorship demo. People search and post jobs, apply, share ideas, and pledge sponsorship. It uses a trie, merge sort, queue, max-heap, hash map and stack in JavaScript.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14272b;--mute:#566b6e;--line:#cbd9d6;--teal:#0f625e;--on:#fff;--gold:#d99400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1b1d;--card:#17292c;--ink:#e6f0ee;--mute:#9bb3b0;--line:#2d474a;--teal:#5cc4b8;--on:#06211f;--gold:#f0b43c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1b1d;--card:#17292c;--ink:#e6f0ee;--mute:#9bb3b0;--line:#2d474a;--teal:#5cc4b8;--on:#06211f;--gold:#f0b43c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Hind Siliguri',sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 60px}
+h1{font:700 2.2rem/1.2 Sora,'Hind Siliguri',sans-serif;margin:0}
+h2{font:700 1.25rem Sora,'Hind Siliguri',sans-serif;margin:24px 0 8px}
+p{margin:4px 0}small{color:var(--mute)}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:16px 0}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-width:100%}
+input,textarea,select{width:100%;margin-bottom:8px}
+button{cursor:pointer;background:var(--teal);color:var(--on);border-color:var(--teal);font-weight:600}
+nav button{background:none;color:var(--mute);border:0;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+button.alt{background:none;color:var(--teal)}
+:focus-visible{outline:3px solid var(--gold)}
+article{background:var(--card);border-left:4px solid var(--teal);padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
+progress{width:100%;accent-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row input{width:150px;margin:0}
+details{margin:14px 0}summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+#msg{min-height:1.6em;color:var(--teal);font-weight:600}
+</style>
+<style>
+body{padding-bottom:30px}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+header input{width:190px;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}
+nav button{flex:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.bar>*{flex:1 1 140px;margin:0}.bar button{flex:0 0 auto}
+article{border:1px solid var(--line);border-radius:10px;padding:16px}
+article h3{margin:0;font:700 1.15rem Sora,'Hind Siliguri',sans-serif}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 10px;margin:4px 4px 4px 0;font-size:.85rem;color:var(--mute)}
+.row{margin-top:10px}
+dialog{width:min(440px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;width:max-content;max-width:92vw;z-index:5}
+#msg:empty{display:none}
+</style>
+<style>
+:root{color-scheme:light;--bg:#f3f7f5;--card:#fff;--ink:#14231f;--mute:#546862;--line:#d8e5df;--teal:#0f766e;--on:#fff;--gold:#b45309;--blue:#2563eb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a18;--card:#172522;--ink:#e7f1ee;--mute:#99b1aa;--line:#2b403a;--teal:#2dd4bf;--on:#04221d;--gold:#fbbf24;--blue:#60a5fa}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a18;--card:#172522;--ink:#e7f1ee;--mute:#99b1aa;--line:#2b403a;--teal:#2dd4bf;--on:#04221d;--gold:#fbbf24;--blue:#60a5fa}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+main{max-width:1040px}
+h1{color:var(--teal);font-size:1.7rem}
+header{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;border-radius:16px;padding:16px 18px}
+header h1{color:#fff}header small{color:#ccfbf1}header button.alt{color:#fff;border-color:#99f6e4}
+button{border-radius:10px}
+button.alt{background:none;border:1px solid var(--line);color:var(--ink)}
+nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin:12px 0;gap:4px}
+nav button,nav button[aria-selected=true]{border:0;border-radius:10px;font-size:.85rem;line-height:1.3;background:none}
+nav button[aria-selected=true]{background:var(--teal);color:var(--on)}
+nav span{display:block;font-size:1.2rem}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:14px 0}
+#stats div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px 14px;color:var(--mute)}
+#stats b{display:block;font:700 1.6rem Sora,sans-serif;color:var(--c)}
+#jobList,#ideaList,#spList,#myList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px;align-items:start}
+#myList h2,#myList>p,#myList>button{grid-column:1/-1;margin-bottom:0}
+article{margin:0;border-left-width:1px;border-top:3px solid var(--teal);border-radius:14px;box-shadow:0 2px 10px rgba(15,60,50,.07)}
+#ideaList article{border-top-color:var(--blue)}#spList article{border-top-color:var(--gold)}
+</style>
+<style>
+#auth{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(30px + env(safe-area-inset-top,0px)) 16px}
+#auth>div{max-width:420px;margin:auto}[hidden]{display:none!important}
+#feed,#people{display:grid;gap:12px;max-width:620px;margin:auto}
+a{color:var(--teal)}nav button{padding:8px 2px}
+body:not([data-role=company]) [data-open=dj],body:not([data-role=employee]) [data-a=apply],body:not([data-role=sponsor]) [data-a=give],body:not([data-role=sponsor]) [id^=amt],[data-open=ds]{display:none}
+</style>
+<style>
+nav{overflow-x:auto}nav button{flex:1 0 60px}.warn{border:1px solid var(--gold);border-radius:10px;padding:8px 12px}
+.step{color:var(--mute)}.step.on{color:var(--teal);font-weight:600}.me{margin-left:40px;border-top-color:var(--blue)}
+</style>
+<style>
+:root{--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bad:#fca5a5}}
+:root[data-theme=dark]{--bad:#fca5a5}
+#auth{position:fixed;inset:0;z-index:20;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(700px 360px at 90% -10%,rgba(37,99,235,.14),transparent),radial-gradient(640px 340px at 0 0,rgba(15,118,110,.16),transparent),var(--bg)}
+#auth[hidden]{display:none}
+.ac{max-width:400px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:0 12px 40px rgba(15,60,50,.12)}
+.brand{text-align:center;margin-bottom:18px}
+.logo{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;font:700 1.4rem Sora,sans-serif}
+.brand h1{background:none;font-family:Sora,'Hind Siliguri',sans-serif;font-size:1.5rem;color:var(--ink);margin:8px 0 2px}
+.brand p{margin:0;color:var(--mute);font-size:.9rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{background:none;color:var(--mute);border:0;border-radius:9px;padding:9px 6px;font-weight:600}
+.seg button[aria-selected=true]{background:var(--teal);color:var(--on)}
+.lb{display:block;font-size:.85rem;color:var(--mute);margin:0 0 12px}
+.lb>input,.lb>select{display:block;margin:5px 0 0}
+.fw{position:relative;display:block;margin-top:5px}
+.fw input{margin:0;padding-right:64px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;padding:4px 8px;background:none;border:0;color:var(--teal);font-size:.8rem;font-weight:600}
+.lb-t{font-size:.85rem;color:var(--mute);margin:0 0 6px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.roles button{display:grid;justify-items:center;gap:2px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:.85rem;font-weight:500}
+.roles b{font-size:1.4rem;font-weight:400}
+.roles button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);color:var(--teal);font-weight:700}
+.full{display:block;width:100%;padding:12px;margin-top:6px;font-size:1rem}
+.err{min-height:1.4em;margin:12px 0 0;color:var(--bad);font-size:.9rem;text-align:center}
+.hint{margin:10px 0 0;color:var(--mute);font-size:.8rem;text-align:center}
+</style>
+<style>.rdesc{min-height:2.6em;margin:-6px 0 12px;font-size:.82rem;color:var(--mute);text-align:center}</style>
+<style>
+.roles{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}
+body:not([data-role=uddokta]) [data-open=di]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>কাজ ও স্পন্সর</h1><small>চাকরি আর আইডিয়ার স্পন্সর, এক জায়গায়</small></div><input id="me" hidden><button class="alt" id="out">লগ আউট</button></header>
+<nav role="tablist"><button data-t="home"><span aria-hidden="true">🏠</span>হোম</button><button data-t="jobs"><span aria-hidden="true">💼</span>চাকরি</button><button data-t="ideas"><span aria-hidden="true">💡</span>আইডিয়া</button><button data-t="sponsors"><span aria-hidden="true">🤝</span>স্পন্সর</button><button data-t="ppl"><span aria-hidden="true">👥</span>মানুষ</button><button data-t="chat"><span aria-hidden="true">💬</span>মেসেজ</button><button data-t="quiz"><span aria-hidden="true">🧠</span>কুইজ</button><button data-t="mine"><span aria-hidden="true">👤</span>প্রোফাইল</button></nav>
+<div id="msg" role="status"></div>
+<div id="stats"></div>
+<section id="home"><div style="max-width:620px;margin:auto"><textarea id="pt" rows="3" placeholder="কী ভাবছেন? লিখুন" aria-label="নতুন পোস্ট"></textarea><button id="pb">পোস্ট করুন</button></div><br><div id="feed"></div></section>
+<section id="ppl"><div id="people"></div></section>
+<section id="chat"><select id="to" aria-label="কাকে মেসেজ"></select><div id="thread"></div><div class="bar"><input id="mt" placeholder="মেসেজ লিখুন" aria-label="মেসেজ"><button id="send">পাঠান</button></div></section>
+<section id="quiz"><div id="qz"></div></section>
+<section id="jobs"><p class="warn">⚠️ চাকরির জন্য কাউকে টাকা দেবেন না।</p>
+<div class="bar"><select id="fcat" aria-label="ধরন"></select><select id="fedu" aria-label="যোগ্যতা"></select><label><input type="checkbox" id="fsave" style="width:auto"> সেভ করা</label></div>
+<div class="bar"><input id="q" type="search" placeholder="পদ, কোম্পানি বা স্কিল খুঁজুন" aria-label="চাকরি খুঁজুন"><select id="loc" aria-label="জায়গা"></select><select id="sort" aria-label="সাজান"><option value="">নতুন আগে</option><option value="s">বেশি বেতন আগে</option></select><button data-open="dj">+ চাকরি দিন</button></div>
+<div id="jobList"></div></section>
+<section id="ideas"><div class="bar"><select id="fc" aria-label="ক্যাটাগরি"></select><button data-open="di">+ আইডিয়া দিন</button></div><div id="ideaList"></div></section>
+<section id="sponsors"><div class="bar"><span>যারা আইডিয়ায় স্পন্সর করতে চান</span><button data-open="ds">+ স্পন্সর হোন</button></div><div id="spList"></div></section>
+<section id="mine"><div id="prof"></div><p style="text-align:center"><button class="alt" data-open="dw">🔒 পাসওয়ার্ড বদলান</button></p><div id="myList"></div></section>
+</main>
+<dialog id="dd"><div id="detail"></div><button class="alt" data-close>বন্ধ করুন</button></dialog>
+<dialog id="dw"><h2>পাসওয়ার্ড বদলান</h2><input id="pw0" type="password" placeholder="পুরোনো পাসওয়ার্ড" autocomplete="current-password"><input id="pw1" type="password" placeholder="নতুন পাসওয়ার্ড (অন্তত ৬ অক্ষর)" autocomplete="new-password"><input id="pw2" type="password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" autocomplete="new-password"><div class="row"><button id="pwsave">সেভ করুন</button><button class="alt" data-close>বন্ধ করুন</button></div></dialog>
+<div id="auth">
+<section class="ac">
+<div class="brand"><span class="logo" aria-hidden="true">কা</span><h1>কাজ ও স্পন্সর</h1><p>চাকরি খুঁজুন, আইডিয়ায় স্পন্সর করুন</p></div>
+<div class="seg" role="tablist"><button id="tLogin" role="tab" aria-selected="true">লগ ইন</button><button id="tReg" role="tab" aria-selected="false">নতুন অ্যাকাউন্ট</button></div>
+<div id="pLogin">
+<p class="lb-t">কোন পথে ঢুকবেন?</p>
+<div class="roles" id="lroles"></div>
+<p class="rdesc" id="ldesc"></p>
+<label class="lb">ইমেইল<input id="le" type="email" placeholder="you@example.com" autocomplete="username"></label>
+<label class="lb">পাসওয়ার্ড<span class="fw"><input id="lp" type="password" placeholder="আপনার পাসওয়ার্ড" autocomplete="current-password"><button type="button" class="eye" data-for="lp">দেখান</button></span></label>
+<button id="login" class="full" type="button">লগ ইন করুন</button>
+</div>
+<div id="pReg" hidden>
+<p class="lb-t">আপনি কে?</p>
+<div class="roles" id="roles"></div>
+<p class="rdesc" id="rdesc"></p>
+<label class="lb"><span id="nl">আপনার নাম</span><input id="an" maxlength="60" autocomplete="name"></label>
+<label class="lb" id="acWrap" hidden>আপনার আগ্রহের ক্ষেত্র<select id="ac" aria-label="স্পন্সরের আগ্রহ"></select></label>
+<label class="lb">ইমেইল<input id="re" type="email" placeholder="you@example.com" autocomplete="email"></label>
+<label class="lb">পাসওয়ার্ড<span class="fw"><input id="rp1" type="password" placeholder="অন্তত ৬ অক্ষর" autocomplete="new-password"><button type="button" class="eye" data-for="rp1">দেখান</button></span></label>
+<label class="lb">পাসওয়ার্ড আবার লিখুন<input id="rp2" type="password" autocomplete="new-password"></label>
+<button id="reg" class="full" type="button">অ্যাকাউন্ট খুলুন</button>
+</div>
+<p id="ae2" class="err" role="alert"></p>
+<p class="hint">এটি demo। আসল পাসওয়ার্ড বা ব্যাংকের তথ্য দেবেন না।</p>
+</section>
+</div>
+<dialog id="dp"><h2>প্রোফাইল সাজান</h2><input id="p_loc" placeholder="ঠিকানা"><textarea id="p_about" rows="3" placeholder="নিজের বা কোম্পানির পরিচিতি"></textarea><input id="p_info"><input id="p_exp"><input id="p_url" type="url" placeholder="পোর্টফোলিও / ওয়েবসাইট (https://...)"><div class="row"><button id="psave">সেভ করুন</button><button class="alt" data-close>বন্ধ করুন</button></div></dialog>
+<dialog id="dj"><h2>চাকরি পোস্ট করুন</h2><input id="jt" placeholder="পদের নাম"><input id="jc" placeholder="কোম্পানি"><input id="jl" placeholder="জায়গা"><input id="jk" placeholder="স্কিল"><input id="js" type="number" min="1" placeholder="মাসিক বেতন (৳)"><select id="jcat" aria-label="ধরন"></select><select id="jedu" aria-label="যোগ্যতা"></select><input id="jn" type="number" min="1" placeholder="পদসংখ্যা"><label>আবেদনের শেষ তারিখ<input id="jend" type="date"></label><textarea id="jd" rows="3" placeholder="কাজের বিবরণ ও শর্ত"></textarea><div class="row"><button id="addJob">পোস্ট করুন</button><button class="alt" data-close>বন্ধ করুন</button></div></dialog>
+<dialog id="di"><h2>আইডিয়া দিন</h2><input id="it" placeholder="আইডিয়ার নাম"><textarea id="id" rows="3" placeholder="কী সমস্যা, কীভাবে সমাধান করবেন"></textarea><select id="ic" aria-label="ক্যাটাগরি"></select><input id="in" type="number" min="1" placeholder="কত টাকা দরকার (৳)"><div class="row"><button id="addIdea">জমা দিন</button><button class="alt" data-close>বন্ধ করুন</button></div></dialog>
+<dialog id="ds"><h2>স্পন্সর হোন</h2><input id="sn" placeholder="আপনার বা কোম্পানির নাম"><select id="sc" aria-label="আগ্রহ"></select><input id="sm" type="email" placeholder="ইমেইল"><div class="row"><button id="addSp">যুক্ত হোন</button><button class="alt" data-close>বন্ধ করুন</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), KEY='kaj-sponsor-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tk=n=>'৳'+Number(n).toLocaleString('bn-BD');
+const CATS=['প্রযুক্তি','শিক্ষা','কৃষি','স্বাস্থ্য'];
+let db={jobs:[
+{t:'Junior Web Developer',c:'নমুনা সফট',l:'ঢাকা',k:'HTML CSS web',s:30000,q:[]},
+{t:'Robotics Intern',c:'নমুনা ল্যাব',l:'চট্টগ্রাম',k:'Arduino robot',s:15000,q:[]},
+{t:'গ্রাফিক ডিজাইনার',c:'নমুনা স্টুডিও',l:'রাজশাহী',k:'design',s:25000,q:[]}],
+ideas:[{t:'স্মার্ট সেচ যন্ত্র',o:'নমুনা শিক্ষার্থী',d:'মাটি শুকালে নিজে থেকে পানি দেবে।',c:'কৃষি',n:20000,got:5000,v:3}],
+sp:[{n:'নমুনা ফাউন্ডেশন',c:'কৃষি',m:'hello@example.com'}],undo:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+let say=m=>$('msg').textContent=m;
+
+/* Trie: প্রতিটি prefix-এ মিল থাকা চাকরির index রাখে */
+class Trie{
+  constructor(){this.root={next:new Map,ids:new Set}}
+  add(word,id){let n=this.root;for(const ch of word){if(!n.next.has(ch))n.next.set(ch,{next:new Map,ids:new Set});n=n.next.get(ch);n.ids.add(id)}}
+  find(p){let n=this.root;for(const ch of p){n=n.next.get(ch);if(!n)return new Set}return n.ids}
+}
+function mergeSort(a,before){
+  if(a.length<2)return a;
+  const m=a.length>>1,l=mergeSort(a.slice(0,m),before),r=mergeSort(a.slice(m),before),out=[];
+  let i=0,j=0;while(i<l.length&&j<r.length)out.push(before(r[j],l[i])?r[j++]:l[i++]);
+  return out.concat(l.slice(i),r.slice(j));
+}
+class MaxHeap{
+  constructor(key){this.a=[];this.key=key}
+  push(x){const a=this.a;a.push(x);let i=a.length-1;while(i){const p=(i-1)>>1;if(this.key(a[p])>=this.key(a[i]))break;[a[p],a[i]]=[a[i],a[p]];i=p}}
+  pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let b=i;for(const c of [2*i+1,2*i+2])if(c<a.length&&this.key(a[c])>this.key(a[b]))b=c;if(b===i)break;[a[b],a[i]]=[a[i],a[b]];i=b}}return top}
+}
+
+const me=()=>$('me').value.trim();
+const bn=n=>n.toLocaleString('bn-BD');
+function needName(){if(me())return false;say('আগে উপরে আপনার নাম লিখুন।');$('me').focus();return true}
+function drawJobs(){
+  const trie=new Trie;
+  db.jobs.forEach((j,i)=>`${j.t} ${j.c} ${j.l} ${j.k}`.toLowerCase().split(/\s+/).forEach(w=>trie.add(w,i)));
+  let ids=db.jobs.map((_,i)=>i).reverse();
+  for(const w of $('q').value.toLowerCase().split(/\s+/).filter(Boolean)){const hit=trie.find(w);ids=ids.filter(i=>hit.has(i))}
+  const locs=[...new Set(db.jobs.map(j=>j.l))],cur=$('loc').value;
+  $('loc').innerHTML='<option value="">সব জায়গা</option>'+locs.map(l=>`<option>${esc(l)}</option>`).join('');$('loc').value=cur;
+  if(cur)ids=ids.filter(i=>db.jobs[i].l===cur);
+  if($('sort').value)ids=mergeSort(ids,(a,b)=>db.jobs[a].s>db.jobs[b].s);
+  $('jobList').innerHTML=ids.map(i=>{const j=db.jobs[i],done=me()&&[...j.q,...(j.seen||[])].includes(me());
+  return `<article><h3>${esc(j.t)}</h3><p>${esc(j.c)}, ${esc(j.l)}</p><b>${tk(j.s)} / মাস</b><br>${j.k.split(/[\s,]+/).filter(Boolean).map(k=>`<span class="chip">${esc(k)}</span>`).join('')}<div class="row"><button data-a="apply" data-i="${i}" ${done?'disabled':''}>${done?'আবেদন করা হয়েছে':'আবেদন করুন'}</button><small>অপেক্ষায় ${bn(j.q.length)} জন</small></div></article>`}).join('')||'<p>কিছু মেলেনি। অন্য শব্দ বা জায়গা দিয়ে দেখুন।</p>';
+}
+function drawIdeas(){
+  const byCat=new Map;db.sp.forEach(s=>byCat.set(s.c,[...(byCat.get(s.c)||[]),s.n]));
+  const h=new MaxHeap(i=>db.ideas[i].v);db.ideas.forEach((x,i)=>{if(!$('fc').value||x.c===$('fc').value)h.push(i)});
+  let out='';while(h.a.length){const i=h.pop(),x=db.ideas[i];
+    out+=`<article><span class="chip">${esc(x.c)}</span><h3>${esc(x.t)}</h3><small>${esc(x.o)}</small><p>${esc(x.d)}</p><progress max="${x.n}" value="${x.got}"></progress><p><b>${tk(x.got)}</b> / ${tk(x.n)}</p><small>মিল থাকা স্পন্সর: ${esc((byCat.get(x.c)||['এখনো নেই']).join(', '))}</small>
+    <div class="row"><button class="alt" data-a="vote" data-i="${i}">👍 ${bn(x.v)}</button><input type="number" min="1" id="amt${i}" placeholder="টাকা (৳)" aria-label="স্পন্সরের পরিমাণ"><button data-a="give" data-i="${i}">স্পন্সর করুন</button></div></article>`}
+  $('ideaList').innerHTML=out||'<p>এখানে কোনো আইডিয়া নেই। প্রথমটি আপনি দিন।</p>';
+}
+function drawSp(){$('spList').innerHTML=db.sp.map(s=>`<article><h3>${esc(s.n)}</h3><span class="chip">${esc(s.c)}</span><p>${esc(s.m)}</p></article>`).join('')}
+function drawMine(){
+  const n=me(),card=(t,d,b='')=>`<article><h3>${esc(t)}</h3><p>${esc(d)}</p>${b}</article>`,list=(t,a)=>`<h2>${t}</h2>`+(a.join('')||'<p><small>এখনো কিছু নেই।</small></p>');
+  $('myList').innerHTML=!n?'<p>নিজের তথ্য দেখতে উপরে নাম লিখুন।</p>':
+  list('আমার আবেদন',db.jobs.filter(j=>[...j.q,...(j.seen||[])].includes(n)).map(j=>card(j.t,j.c+((j.seen||[]).includes(n)?': কোম্পানি দেখেছে':': অপেক্ষায়'))))+
+  list('আমার পোস্ট করা চাকরি',db.jobs.map((j,i)=>j.by===n?card(j.t,'অপেক্ষায় '+bn(j.q.length)+' জন। দেখা হয়েছে: '+((j.seen||[]).join(', ')||'কেউ না'),`<button data-a="next" data-i="${i}">পরের আবেদনকারী দেখুন</button>`):'').filter(Boolean))+
+  list('আমার আইডিয়া',db.ideas.filter(x=>x.o===n).map(x=>card(x.t,tk(x.got)+' / '+tk(x.n))))+
+  list('আমার স্পন্সর',db.undo.filter(u=>u.by===n).map(u=>card(db.ideas[u.i].t,tk(u.m))))+
+  (db.undo.some(u=>u.by===n)?'<button class="alt" data-a="undo">শেষ স্পন্সর বাতিল করুন</button>':'');
+}
+function drawStats(){$('stats').innerHTML=[['চাকরি',db.jobs.length,'var(--teal)'],['আইডিয়া',db.ideas.length,'var(--blue)'],['স্পন্সর',db.sp.length,'var(--gold)']].map(([t,n,c])=>`<div style="--c:${c}"><b>${bn(n)}</b>${t}</div>`).join('')}
+function draw(){drawStats();drawJobs();drawIdeas();drawSp();drawMine();save()}
+function tab(t){cur=t;for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$(b.dataset.t).hidden=!on}say('')}
+let timer;function toast(m){(document.querySelector('dialog[open]')||document.body).appendChild($('msg'));$('msg').textContent=m;clearTimeout(timer);if(m)timer=setTimeout(()=>$('msg').textContent='',3000)}
+say=toast;
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+$('q').oninput=$('loc').onchange=$('sort').onchange=drawJobs;$('fc').onchange=drawIdeas;
+$('me').value=db.me||'';$('me').onchange=()=>{db.me=me();draw()};
+document.addEventListener('click',e=>{
+  const {a,i,open}=e.target.dataset;
+  if(open){if(open!=='ds'&&needName())return;$(open).showModal();return}
+  if('close' in e.target.dataset){e.target.closest('dialog').close();return}
+  if(!a)return;
+  if(a==='apply'){if(needName())return;db.jobs[i].q.push(me());say('আবেদন জমা হয়েছে।')}
+  if(a==='next'){const j=db.jobs[i],n=j.q.shift();if(n)(j.seen=j.seen||[]).push(n);say(n?'পরের আবেদনকারী: '+n:'কোনো আবেদন বাকি নেই।')}
+  if(a==='vote')db.ideas[i].v++;
+  if(a==='give'){if(needName())return;const m=Math.floor(+$('amt'+i).value);if(!(m>0))return say('টাকার পরিমাণ লিখুন।');db.ideas[i].got+=m;db.undo.push({i:+i,m,by:me()});say(tk(m)+' প্রতিশ্রুতি যোগ হয়েছে।')}
+  if(a==='undo'){const k=db.undo.map(u=>u.by).lastIndexOf(me());if(k<0)return;const [u]=db.undo.splice(k,1);db.ideas[u.i].got-=u.m;say('বাতিল হয়েছে।')}
+  draw();
+});
+function add(ids,fn){const v=ids.map(id=>$(id).value.trim());if(v.some(x=>!x))return toast('সব ঘর পূরণ করুন।');fn(v);ids.forEach(id=>{if($(id).tagName!=='SELECT')$(id).value=''});document.querySelector('dialog[open]').close();draw();say('যোগ হয়েছে।')}
+$('addJob').onclick=()=>add(['jt','jc','jl','jk','js'],([t,c,l,k,s])=>db.jobs.push({t,c,l,k,s:+s,q:[],by:me()}));
+$('addIdea').onclick=()=>add(['it','id','ic','in'],([t,d,c,n])=>db.ideas.push({t,o:me(),d,c,n:+n,got:0,v:0}));
+$('addSp').onclick=()=>add(['sn','sc','sm'],([n,c,m])=>db.sp.push({n,c,m}));
+const opts=CATS.map(c=>`<option>${c}</option>`).join('');$('ic').innerHTML=$('sc').innerHTML=opts;$('fc').innerHTML='<option value="">সব ক্যাটাগরি</option>'+opts;
+const ROLE={employee:'চাকরিপ্রার্থী',company:'কোম্পানি',uddokta:'উদ্যোক্তা',sponsor:'স্পন্সর'};
+const INFO={employee:['স্কিল','শিক্ষা ও অভিজ্ঞতা'],company:['ব্যবসার ধরন','কর্মী সংখ্যা ও প্রতিষ্ঠার সাল'],uddokta:['আইডিয়ার ক্ষেত্র','আগের কাজ বা অভিজ্ঞতা'],sponsor:['কোন ধরনের কাজে স্পন্সর করেন','আগের স্পন্সর করা কাজ']};
+db.users=db.users||[];db.posts=db.posts||[];db.follow=db.follow||{};db.req=db.req||[];
+const user=()=>db.users.find(u=>u.e===db.session);
+const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].join('.');
+const pair=(a,b)=>db.req.find(r=>(r.f===a&&r.t===b)||(r.f===b&&r.t===a));
+const btn=(x,v,label,alt='alt')=>`<button class="${alt}" data-x="${x}" data-v="${esc(v)}">${label}</button>`;
+function profile(u,mine){
+  const n=me(),r=pair(n,u.n),f=(db.follow[n]||[]).includes(u.n),fans=Object.values(db.follow).filter(a=>a.includes(u.n)).length,friends=db.req.filter(q=>q.ok&&(q.f===u.n||q.t===u.n)).length;
+  const fr=!r?btn('friend',u.n,'ফ্রেন্ড রিকোয়েস্ট'):r.ok?btn('unfriend',u.n,'✓ ফ্রেন্ড (সরান)'):r.t===n?btn('accept',u.n,'রিকোয়েস্ট গ্রহণ করুন',''):btn('unfriend',u.n,'রিকোয়েস্ট বাতিল');
+  return `<article><h3>${esc(u.n)}</h3><span class="chip">${ROLE[u.r]}</span><p><small>${bn(fans)} ফলোয়ার, ${bn(friends)} ফ্রেন্ড</small></p>${[['ঠিকানা',u.loc],['পরিচিতি',u.about],[INFO[u.r][0],u.info],[INFO[u.r][1],u.exp]].filter(x=>x[1]).map(x=>`<p><small>${x[0]}:</small> ${esc(x[1])}</p>`).join('')}${/^https:\/\//.test(u.url||'')?`<p><a href="${esc(u.url)}" target="_blank" rel="noopener">🗂️ পোর্টফোলিও</a></p>`:''}<div class="row">${mine?btn('edit','','প্রোফাইল সাজান'):btn('follow',u.n,f?'✓ ফলো করছেন':'ফলো করুন','')+fr}</div></article>`;
+}
+function drawSocial(){
+  const u=user();$('auth').hidden=!!u;if(!u)return;
+  const n=u.n,mineFirst=[...db.posts].reverse();
+  $('feed').innerHTML=mineFirst.map(p=>`<article><b>${esc(p.by)}</b>${p.from?` <small>${esc(p.from)}-এর পোস্ট শেয়ার করেছেন</small>`:''}<p style="white-space:pre-wrap">${esc(p.text)}</p><div class="row">${btn('like',p.id,(p.likes.includes(n)?'❤️ ':'🤍 ')+bn(p.likes.length))}${btn('share',p.id,'↗ শেয়ার')}</div></article>`).join('')||'<p>এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনি করুন।</p>';
+  $('people').innerHTML=db.users.filter(x=>x!==u).map(x=>profile(x)).join('')||'<p>এই browser-এ আর কোনো অ্যাকাউন্ট নেই। লগ আউট করে আরেকটি খুলে দেখতে পারেন।</p>';
+  $('prof').innerHTML=profile(u,true);
+}
+const base=draw;draw=()=>{const u=user();$('me').value=u?u.n:'';document.body.dataset.role=u?u.r:'';base();drawSocial()};
+const fail=m=>$('ae2').textContent=m;
+const ROLES=[['employee','🙋','চাকরিপ্রার্থী'],['company','🏢','কোম্পানি'],['uddokta','💡','উদ্যোক্তা'],['sponsor','🤝','স্পন্সর']];
+const NAMEL={employee:'আপনার নাম',company:'কোম্পানির নাম',uddokta:'উদ্যোক্তার নাম',sponsor:'আপনার বা প্রতিষ্ঠানের নাম'};
+const DESC={employee:'চাকরি খুঁজবেন, আবেদন করবেন, আবেদনের অবস্থা দেখবেন ও দৈনিক কুইজ খেলবেন।',company:'চাকরি পোস্ট করবেন ও আবেদনকারীদের দেখবেন।',uddokta:'আপনার আইডিয়া দিয়ে স্পন্সর চাইবেন ও স্পন্সরের হিসাব দেখবেন।',sponsor:'আইডিয়া দেখে স্পন্সর করবেন ও নিজের স্পন্সরের হিসাব দেখবেন।'};
+const NAV={employee:['home','jobs','chat','quiz','ppl','mine'],company:['home','jobs','chat','ppl','mine'],uddokta:['home','ideas','chat','ppl','mine'],sponsor:['home','ideas','sponsors','chat','ppl','mine']};
+let mode='login',role='employee',loginRole='employee',cur='home';
+function setMode(m){mode=m;$('tLogin').setAttribute('aria-selected',m==='login');$('tReg').setAttribute('aria-selected',m==='reg');$('pLogin').hidden=m!=='login';$('pReg').hidden=m!=='reg';fail('')}
+function paint(box,r){[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===r))}
+function setRole(r){role=r;paint($('roles'),r);$('nl').textContent=NAMEL[r];$('acWrap').hidden=r!=='sponsor';$('rdesc').textContent=DESC[r]}
+function setLogin(r){loginRole=r;paint($('lroles'),r);$('ldesc').textContent=DESC[r]}
+function applyNav(){const u=user(),ok=u?NAV[u.r]:[];document.querySelectorAll('nav button').forEach(b=>b.hidden=!ok.includes(b.dataset.t));const jb=document.querySelector('nav [data-t=jobs]');if(jb)jb.lastChild.textContent=u&&u.r==='company'?'চাকরি পোস্ট':'চাকরি';if(ok.length&&!ok.includes(cur))tab(ok[0])}
+function enter(u){db.session=u.e;['lp','rp1','rp2'].forEach(id=>$(id).value='');fail('');tab('home');draw()}
+function fillRoles(box){box.innerHTML=ROLES.map(([k,i,t])=>`<button type="button" data-pick="${k}"><b aria-hidden="true">${i}</b>${t}</button>`).join('')}
+fillRoles($('roles'));fillRoles($('lroles'));
+$('roles').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)setRole(b.dataset.pick)};
+$('lroles').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)setLogin(b.dataset.pick)};
+$('ac').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('tLogin').onclick=()=>setMode('login');
+$('tReg').onclick=()=>setMode('reg');
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=$(b.dataset.for),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'লুকান':'দেখান'});
+$('auth').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')(mode==='login'?$('login'):$('reg')).click()});
+$('login').onclick=async()=>{const e=$('le').value.trim().toLowerCase(),pw=$('lp').value;
+  if(!e||!pw)return fail('ইমেইল ও পাসওয়ার্ড দুটোই লিখুন।');
+  const h=await hash(pw),u=db.users.find(x=>x.e===e&&x.h===h);
+  if(!u)return fail('ইমেইল বা পাসওয়ার্ড মিলছে না।');
+  if(u.r!==loginRole)return fail(`এই অ্যাকাউন্টটি "${ROLE[u.r]}" হিসেবে খোলা। ওই পথ বেছে আবার ঢুকুন।`);
+  enter(u)};
+$('reg').onclick=async()=>{const n=$('an').value.trim(),e=$('re').value.trim().toLowerCase(),p=$('rp1').value,p2=$('rp2').value,info=role==='sponsor'?$('ac').value:'';
+  if(!n)return fail('নাম লিখুন।');
+  if(!e.includes('@'))return fail('সঠিক ইমেইল লিখুন।');
+  if(db.users.some(x=>x.e===e))return fail('এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। লগ ইন করুন।');
+  if(p.length<6)return fail('পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।');
+  if(p!==p2)return fail('দুটি পাসওয়ার্ড মিলছে না।');
+  if(db.users.some(x=>x.n.toLowerCase()===n.toLowerCase()))return fail('এই নামটি আগে থেকেই ব্যবহার হচ্ছে।');
+  const u={e,h:await hash(p),n,r:role,info};db.users.push(u);
+  if(role==='sponsor')db.sp.push({n,c:info,m:e});
+  enter(u)};
+setRole('employee');setLogin('employee');setMode('login');
+$('out').onclick=()=>{db.session='';draw()};
+$('pb').onclick=()=>{const t=$('pt').value.trim();if(!t)return say('আগে কিছু লিখুন।');db.posts.push({id:Date.now(),by:me(),text:t,likes:[]});$('pt').value='';draw()};
+$('psave').onclick=()=>{const u=user();for(const k of ['loc','about','info','exp','url'])u[k]=$('p_'+k).value.trim();$('dp').close();draw();say('প্রোফাইল সেভ হয়েছে।')};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-x]');if(!b)return;const {x,v}=b.dataset,n=me(),u=user();
+  if(x==='edit'){for(const k of ['loc','about','info','exp','url'])$('p_'+k).value=u[k]||'';$('p_info').placeholder=INFO[u.r][0];$('p_exp').placeholder=INFO[u.r][1];$('dp').showModal();return}
+  if(x==='like'){const p=db.posts.find(p=>p.id==v);p.likes=p.likes.includes(n)?p.likes.filter(a=>a!==n):[...p.likes,n]}
+  if(x==='share'){const p=db.posts.find(p=>p.id==v);db.posts.push({id:Date.now(),by:n,from:p.from||p.by,text:p.text,likes:[]});say('আপনার ফিডে শেয়ার হয়েছে।')}
+  if(x==='follow'){const a=db.follow[n]||[];db.follow[n]=a.includes(v)?a.filter(y=>y!==v):[...a,v]}
+  if(x==='friend'&&!pair(n,v))db.req.push({f:n,t:v});
+  if(x==='accept')pair(n,v).ok=true;
+  if(x==='unfriend')db.req=db.req.filter(r=>r!==pair(n,v));
+  draw();
+});
+const CT=['সরকারি','বেসরকারি','ব্যাংক','এনজিও','প্রবাসী'],ED=['অষ্টম শ্রেণি','এসএসসি','এইচএসসি','ডিপ্লোমা','স্নাতক','মাস্টার্স'];
+const STEP=['আবেদন করেছেন','প্রোফাইল দেখেছে','শর্টলিস্টেড','ইন্টারভিউতে ডেকেছে','চাকরি নিশ্চিত'];
+db.saved=db.saved||{};db.msgs=db.msgs||[];db.quiz=db.quiz||{};
+const day=(d=0)=>new Date(Date.now()+d*864e5).toLocaleDateString('en-CA');
+db.jobs.forEach(j=>{j.cat=j.cat||'বেসরকারি';j.edu=j.edu||'এইচএসসি';j.num=j.num||1;j.end=j.end||day(30);j.st=j.st||{}});
+const opt=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${x}</option>`).join('');
+$('fcat').innerHTML=opt(CT,'সব ধরন');$('fedu').innerHTML=opt(ED,'সব যোগ্যতা');$('jcat').innerHTML=opt(CT);$('jedu').innerHTML=opt(ED);
+const left=j=>Math.round((Date.parse(j.end)-Date.parse(day()))/864e5);
+const leftText=j=>left(j)<0?'সময় শেষ':left(j)===0?'আজই শেষ':'আর '+bn(left(j))+' দিন';
+const applied=(j,n)=>[...j.q,...(j.seen||[])].includes(n);
+const saved=i=>(db.saved[me()]||[]).includes(i);
+drawJobs=function(){
+  const trie=new Trie;db.jobs.forEach((j,i)=>`${j.t} ${j.c} ${j.l} ${j.k}`.toLowerCase().split(/\s+/).forEach(w=>trie.add(w,i)));
+  let ids=db.jobs.map((_,i)=>i).reverse();
+  for(const w of $('q').value.toLowerCase().split(/\s+/).filter(Boolean)){const hit=trie.find(w);ids=ids.filter(i=>hit.has(i))}
+  const cur=$('loc').value;$('loc').innerHTML=opt([...new Set(db.jobs.map(j=>esc(j.l)))],'সব জেলা');$('loc').value=cur;
+  ids=ids.filter(i=>{const j=db.jobs[i];return(!cur||j.l===cur)&&(!$('fcat').value||j.cat===$('fcat').value)&&(!$('fedu').value||j.edu===$('fedu').value)&&(!$('fsave').checked||saved(i))});
+  if($('sort').value)ids=mergeSort(ids,(a,b)=>db.jobs[a].s>db.jobs[b].s);
+  $('jobList').innerHTML=ids.map(i=>{const j=db.jobs[i];return `<article><span class="chip">${j.cat}</span><span class="chip">${leftText(j)}</span><h3>${esc(j.t)}</h3><p>${esc(j.c)}, ${esc(j.l)}</p><b>${tk(j.s)} / মাস</b><div class="row">${btn('view',i,'বিস্তারিত','')}${btn('save',i,saved(i)?'★ সেভ করা':'☆ সেভ')}</div></article>`}).join('')||'<p>কিছু মেলেনি। ফিল্টার বদলে দেখুন।</p>';
+};
+function detail(i){const j=db.jobs[i],done=applied(j,me());
+  $('detail').innerHTML=`<h2>${esc(j.t)}</h2><p>${esc(j.c)}</p>${[['বেতন',tk(j.s)],['কর্মস্থল',esc(j.l)],['পদসংখ্যা',bn(j.num)],['যোগ্যতা',j.edu],['শেষ তারিখ',j.end+' ('+leftText(j)+')'],['স্কিল',esc(j.k)]].map(x=>`<p><small>${x[0]}:</small> ${x[1]}</p>`).join('')}<p style="white-space:pre-wrap">${esc(j.desc||'')}</p><div class="row"><button data-a="apply" data-i="${i}" ${done||left(j)<0?'disabled':''}>${done?'আবেদন করা হয়েছে':'এখনই আবেদন করুন'}</button>${j.by&&j.by!==me()?btn('msg',j.by,'💬 মেসেজ'):''}</div>`;
+  $('dd').showModal();
+}
+drawMine=function(){
+  const n=me(),card=(t,body)=>`<article><h3>${esc(t)}</h3>${body}</article>`,list=(t,a)=>a.length?`<h2>${t}</h2>`+a.join(''):'';
+  $('myList').innerHTML=list('আবেদনের অবস্থা',db.jobs.filter(j=>applied(j,n)).map(j=>card(j.t,STEP.map((x,k)=>`<div class="step ${k<=(j.st[n]||0)?'on':''}">${k<=(j.st[n]||0)?'●':'○'} ${x}</div>`).join(''))))+
+  list('আবেদনকারীরা',db.jobs.flatMap((j,i)=>j.by===n?[...j.q,...(j.seen||[])].map(a=>card(a,`<p>${esc(j.t)}: ${STEP[j.st[a]||0]}</p><div class="row">${(j.st[a]||0)<4?btn('step',i+'|'+a,'পরের ধাপ: '+STEP[(j.st[a]||0)+1],''):''}${btn('msg',a,'💬 মেসেজ')}</div>`)):[]))+
+  list('আমার আইডিয়া',db.ideas.filter(x=>x.o===n).map(x=>card(x.t,tk(x.got)+' / '+tk(x.n))))+
+  list('আমার স্পন্সর',db.undo.filter(u=>u.by===n).map(u=>card(db.ideas[u.i].t,tk(u.m))))+(db.undo.some(u=>u.by===n)?'<button class="alt" data-a="undo">শেষ স্পন্সর বাতিল করুন</button>':'');
+};
+function drawChat(){
+  const n=me(),cur=$('to').value;
+  $('to').innerHTML=opt(db.users.filter(u=>u.n!==n).map(u=>esc(u.n)),'কাকে মেসেজ দেবেন?');$('to').value=cur;
+  const t=$('to').value;
+  $('thread').innerHTML=db.msgs.filter(m=>(m.f===n&&m.t===t)||(m.f===t&&m.t===n)).map(m=>`<article class="${m.f===n?'me':''}" style="margin-bottom:8px"><small>${esc(m.f)}</small><p>${esc(m.x)}</p></article>`).join('')||'<p><small>কোনো মেসেজ নেই।</small></p>';
+}
+const QZ=[['বাংলাদেশের জাতীয় ফুল কোনটি?','শাপলা','গোলাপ','পদ্ম'],['২০০-এর ১৫% কত?','৩০','১৫','৩৫'],['স্বাধীনতা দিবস কবে?','২৬ মার্চ','১৬ ডিসেম্বর','২১ ফেব্রুয়ারি'],['Synonym of "happy"?','glad','sad','angry'],['পদ্মা সেতু কোন সালে চালু হয়?','২০২২','২০২০','২০১৮'],['৫, ১০, ২০, ৪০, এরপর?','৮০','৬০','৫০'],['I ___ a student.','am','is','are'],['বাংলা স্বরবর্ণ কয়টি?','১১','৩৯','৫০']];
+function drawQuiz(){
+  const n=me(),r=db.quiz[n]=db.quiz[n]||{streak:0,last:'',at:'',k:0,score:0};
+  if(r.at!==day())Object.assign(r,{at:day(),k:0,score:0});
+  const d=Math.floor(Date.parse(day())/864e5),x=QZ[(d*5+r.k)%QZ.length];
+  $('qz').innerHTML=`<article><p>🔥 ${bn(r.last>=day(-1)?r.streak:0)} দিনের স্ট্রিক</p>${r.k<5?`<small>প্রশ্ন ${bn(r.k+1)}/৫</small><h3>${x[0]}</h3><div class="row">${[1,2,3].map(c=>(c-1+d+r.k)%3+1).map(c=>btn('ans',c,x[c])).join('')}</div>`:`<h3>আজকের স্কোর: ${bn(r.score)}/৫</h3><p>কাল আবার আসুন।</p>`}</article>`;
+}
+const base2=draw;draw=()=>{base2();applyNav();if(user()){drawChat();drawQuiz();save()}};
+$('fcat').onchange=$('fedu').onchange=$('fsave').onchange=drawJobs;$('to').onchange=drawChat;
+$('send').onclick=()=>{const x=$('mt').value.trim(),t=$('to').value;if(!t||!x)return say('কাকে দেবেন তা বেছে মেসেজ লিখুন।');db.msgs.push({f:me(),t,x});$('mt').value='';draw()};
+$('addJob').onclick=()=>add(['jt','jc','jl','jk','js','jcat','jedu','jn','jend','jd'],([t,c,l,k,s,cat,edu,num,end,desc])=>db.jobs.push({t,c,l,k,s:+s,cat,edu,num:+num,end,desc,q:[],st:{},by:me()}));
+document.addEventListener('click',e=>{
+  if(e.target.dataset.a==='apply'&&$('dd').open){$('dd').close();say('আবেদন জমা হয়েছে।')}
+  const b=e.target.closest('[data-x]');if(!b)return;const {x,v}=b.dataset,n=me();
+  if(x==='view')return detail(+v);
+  if(x==='save'){const i=+v,a=db.saved[n]||[];db.saved[n]=a.includes(i)?a.filter(y=>y!==i):[...a,i];draw()}
+  if(x==='msg'){if($('dd').open)$('dd').close();tab('chat');drawChat();$('to').value=v;drawChat()}
+  if(x==='step'){const k=v.indexOf('|'),j=db.jobs[+v.slice(0,k)],a=v.slice(k+1);j.st[a]=Math.min(4,(j.st[a]||0)+1);draw()}
+  if(x==='ans'){const r=db.quiz[n];if(v==='1')r.score++;say(v==='1'?'সঠিক হয়েছে।':'ভুল হয়েছে।');if(++r.k===5&&r.last!==day()){r.streak=r.last===day(-1)?r.streak+1:1;r.last=day()}draw()}
+});
+$('pwsave').onclick=async()=>{const u=user(),o=$('pw0').value,n=$('pw1').value;
+  if(await hash(o)!==u.h)return say('পুরোনো পাসওয়ার্ড মিলছে না।');
+  if(n.length<6)return say('নতুন পাসওয়ার্ড অন্তত ৬ অক্ষরের দিন।');
+  if(n!==$('pw2').value)return say('নতুন পাসওয়ার্ড দুটি মিলছে না।');
+  u.h=await hash(n);save();$('dw').close();say('পাসওয়ার্ড বদলানো হয়েছে।')};
+$('dw').onclose=()=>['pw0','pw1','pw2'].forEach(id=>$(id).value='');
+tab('home');draw();
+</script>
+</body>
+</html>
